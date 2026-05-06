@@ -1,0 +1,217 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Game Winner Predictor — CP Lab</title>
+  <link href="https://fonts.googleapis.com/css2?family=Space+Mono:ital,wght@0,400;0,700;1,400&family=Syne:wght@400;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="css/style.css" />
+</head>
+<body>
+
+<header>
+  <div class="logo-tag">CP Lab Project</div>
+  <h1>Game Winner Predictor</h1>
+  <p class="subtitle">// Game Theory · XOR · Grundy Numbers · Bit Manipulation</p>
+</header>
+
+<div class="tabs">
+  <button class="tab-btn active" onclick="switchTab('nim', event)">🎮 Nim Game</button>
+  <button class="tab-btn"        onclick="switchTab('custom', event)">⚙️ Custom Piles</button>
+  <button class="tab-btn"        onclick="switchTab('xor', event)">⊕ XOR Challenge</button>
+</div>
+
+<main>
+
+  <!-- ══ PANEL 1: NIM GAME ══ -->
+  <div class="panel active" id="panel-nim">
+    <div class="card">
+      <div class="card-title">Classic Nim Game</div>
+
+      <div class="game-desc">
+        <p>
+          <strong>What is Nim?</strong> Nim is a classic two-player mathematical strategy game used in combinatorial game theory.<br>
+          <strong>How to play:</strong> There are several piles of objects. Players alternate turns — each turn a player <em>must</em> remove at least one object from exactly one pile (any amount from that pile).<br>
+          <strong>Who wins?</strong> The player who picks up the <em>very last object</em> wins the game.<br>
+          <strong>The math:</strong> XOR all pile sizes. If XOR = 0 → Player 2 wins (P-position). If XOR ≠ 0 → Player 1 wins (N-position) and has a guaranteed move to reduce XOR back to 0.<br>
+          <strong>Try it:</strong> Enter pile sizes below, use quick examples to see both outcomes, then click Predict Winner.
+        </p>
+      </div>
+
+      <div class="field">
+        <label>Pile Sizes (space or comma separated)</label>
+        <span class="ex-label">Quick examples →</span>
+        <div class="examples">
+          <button class="ex-btn" onclick="loadNimEx('1 2 3')">1 2 3 → P2 wins</button>
+          <button class="ex-btn" onclick="loadNimEx('3 5 7')">3 5 7 → P1 wins</button>
+          <button class="ex-btn" onclick="loadNimEx('4 4')">4 4 → P2 wins</button>
+          <button class="ex-btn" onclick="loadNimEx('1 3 5 7')">1 3 5 7 → P2 wins</button>
+          <button class="ex-btn" onclick="loadNimEx('2 5 8')">2 5 8 → P1 wins</button>
+        </div>
+        <input type="text" id="nim-input" placeholder="e.g. 3 5 7" value="1 2 3" />
+      </div>
+
+      <div style="display:flex;gap:10px;flex-wrap:wrap;">
+        <button class="btn btn-primary" onclick="solveNim()">⚡ Predict Winner</button>
+        <button class="btn btn-outline btn-sm" onclick="randomNim()">🎲 Random</button>
+        <button class="btn btn-outline btn-sm" onclick="clearNim()">✕ Clear</button>
+      </div>
+    </div>
+
+    <div class="result-box" id="nim-result"></div>
+
+    <div class="card steps-section" id="nim-steps">
+      <div class="card-title">Step-by-Step XOR Analysis</div>
+      <div id="nim-xor-demo" class="xor-demo"></div>
+      <div style="margin-top:20px;">
+        <div class="card-title" style="margin-top:0">Pile · Binary · Running XOR Table</div>
+        <div style="overflow-x:auto;">
+          <table class="step-table" id="nim-table">
+            <thead>
+              <tr><th>Pile #</th><th>Size</th><th>Binary</th><th>Running XOR</th></tr>
+            </thead>
+            <tbody></tbody>
+          </table>
+        </div>
+      </div>
+      <div class="hint-box" id="nim-hint" style="margin-top:18px;"></div>
+    </div>
+  </div>
+
+  <!-- ══ PANEL 2: CUSTOM PILES ══ -->
+  <div class="panel" id="panel-custom">
+    <div class="card">
+      <div class="card-title">Custom Pile Game — Grundy Numbers</div>
+
+      <div class="game-desc">
+        <p>
+          <strong>What is this?</strong> A generalised Nim where you control the rules — you decide which move sizes are allowed each turn.<br>
+          <strong>How to play:</strong> Two players take turns picking from any one pile, but can <em>only remove amounts listed in the allowed moves</em>. E.g. if moves are "1 2", a player can only take 1 or 2 objects per turn.<br>
+          <strong>Who wins?</strong> The player who takes the last object wins. Simple pile XOR no longer works — we compute <em>Grundy numbers</em> using the MEX (minimum excludant) function for each pile.<br>
+          <strong>Grundy number:</strong> Grundy(n) = mex{ Grundy(n−k) for valid k }. XOR of all Grundy values = 0 → Player 2 wins. XOR ≠ 0 → Player 1 wins.<br>
+          <strong>Try it:</strong> Set allowed moves, add pile sizes using the button, and click Predict.
+        </p>
+      </div>
+
+      <div class="field">
+        <label>Allowed Move Sizes (e.g. 1 2 3)</label>
+        <span class="ex-label">Quick examples →</span>
+        <div class="examples">
+          <button class="ex-btn" onclick="loadCustomEx([1,2,3],[4,4,4])">Moves:1,2,3 | Piles:4,4,4 → P2 wins</button>
+          <button class="ex-btn" onclick="loadCustomEx([1,2,3],[3,5,7])">Moves:1,2,3 | Piles:3,5,7 → P1 wins</button>
+          <button class="ex-btn" onclick="loadCustomEx([1,2],[2,2,2])">Moves:1,2 | Piles:2,2,2 → P2 wins</button>
+          <button class="ex-btn" onclick="loadCustomEx([1,3],[5,7])">Moves:1,3 | Piles:5,7 → check!</button>
+        </div>
+        <input type="text" id="moves-input" placeholder="1 2 3" value="1 2 3" />
+      </div>
+
+      <div class="field">
+        <label>Add Pile Size</label>
+        <div class="input-row">
+          <div class="field" style="margin-bottom:0;">
+            <input type="number" id="pile-add" placeholder="e.g. 7" min="1" max="99" />
+          </div>
+          <button class="btn btn-outline btn-sm" onclick="addPile()">+ Add Pile</button>
+        </div>
+      </div>
+
+      <div class="pile-list" id="pile-display"></div>
+
+      <div style="display:flex;gap:10px;flex-wrap:wrap;">
+        <button class="btn btn-primary" onclick="solveCustom()">⚡ Compute Grundy &amp; Predict</button>
+        <button class="btn btn-outline btn-sm" onclick="resetCustom()">↺ Reset</button>
+      </div>
+    </div>
+
+    <div class="result-box" id="custom-result"></div>
+
+    <div class="card steps-section" id="custom-steps">
+      <div class="card-title">Grundy Number Computation</div>
+      <div id="grundy-output"></div>
+      <div class="hint-box" id="custom-hint" style="margin-top:18px;"></div>
+    </div>
+  </div>
+
+  <!-- ══ PANEL 3: XOR CHALLENGE ══ -->
+  <div class="panel" id="panel-xor">
+    <div class="card">
+      <div class="card-title">XOR Challenge Game</div>
+
+      <div class="game-desc">
+        <p>
+          <strong>What is this?</strong> A number-picking game built entirely on XOR (exclusive-or) — a core bit manipulation operation in competitive programming.<br>
+          <strong>How to play:</strong> Given an array of numbers, two players alternately pick one number at a time. The player who causes the <em>cumulative XOR of all picked numbers to hit 0</em> loses the game.<br>
+          <strong>Who wins?</strong> If XOR of entire array ≠ 0 → Player 1 wins with optimal play. If XOR = 0 → the array self-cancels and Player 2 wins regardless of what Player 1 does.<br>
+          <strong>Prefix XOR bonus:</strong> Just like prefix sums, Prefix XOR answers range queries in O(1): XOR(L, R) = pxor[R+1] ⊕ pxor[L] after O(n) precompute.<br>
+          <strong>Try it:</strong> Enter an array and a range [L, R]. Use quick examples to see P1 and P2 win cases.
+        </p>
+      </div>
+
+      <div class="field">
+        <label>Array of Numbers (space or comma separated)</label>
+        <span class="ex-label">Quick examples →</span>
+        <div class="examples">
+          <button class="ex-btn" onclick="loadXOREx('2 4 6','0','2')">2 4 6 → P2 wins (XOR=0)</button>
+          <button class="ex-btn" onclick="loadXOREx('1 3 5','0','2')">1 3 5 → P1 wins (XOR=7)</button>
+          <button class="ex-btn" onclick="loadXOREx('5 5 3 3','0','3')">5 5 3 3 → P2 wins (XOR=0)</button>
+          <button class="ex-btn" onclick="loadXOREx('4 6 2 8 3','1','3')">4 6 2 8 3 → P1 wins</button>
+        </div>
+        <input type="text" id="xor-input" placeholder="e.g. 4 6 2 8 3" value="2 4 6" />
+      </div>
+
+      <div class="field">
+        <label>Range XOR Query — indices L and R (0-based)</label>
+        <div class="input-row">
+          <div class="field" style="margin-bottom:0;">
+            <input type="number" id="xor-l" placeholder="L" min="0" value="0" />
+          </div>
+          <div class="field" style="margin-bottom:0;">
+            <input type="number" id="xor-r" placeholder="R" min="0" value="2" />
+          </div>
+        </div>
+      </div>
+
+      <div style="display:flex;gap:10px;flex-wrap:wrap;">
+        <button class="btn btn-primary" onclick="solveXOR()">⚡ Analyse XOR Game</button>
+        <button class="btn btn-outline btn-sm" onclick="randomXOR()">🎲 Random</button>
+      </div>
+    </div>
+
+    <div class="result-box" id="xor-result"></div>
+
+    <div class="card steps-section" id="xor-steps">
+      <div class="card-title">Prefix XOR Array</div>
+      <p style="font-size:12px;color:var(--muted);font-family:var(--mono);margin-bottom:12px;">
+        pxor[i] = arr[0] ⊕ … ⊕ arr[i−1] &nbsp;|&nbsp; XOR(L, R) = pxor[R+1] ⊕ pxor[L]
+      </p>
+      <div id="prefix-xor-vis"></div>
+      <div style="margin-top:20px;">
+        <div class="card-title" style="margin-top:0">Subarray XOR Calculation</div>
+        <div id="xor-query-detail" style="font-family:var(--mono);font-size:13px;line-height:2;"></div>
+      </div>
+      <div style="margin-top:20px;">
+        <div class="card-title" style="margin-top:0">Full Array XOR Breakdown</div>
+        <div id="xor-full-demo" class="xor-demo"></div>
+      </div>
+      <div class="hint-box" id="xor-hint" style="margin-top:18px;"></div>
+    </div>
+  </div>
+
+</main>
+
+<footer>
+  Built for <span>Competitive Programming Lab</span> ·
+  Game Theory + XOR + Grundy Numbers
+</footer>
+
+<!-- JS load order: utils.js first (shared helpers), then feature modules -->
+<script src="js/utils.js"></script>
+<script src="js/nim.js"></script>
+<script src="js/grundy.js"></script>
+<script src="js/xor.js"></script>
+<script>
+  renderPiles(); // init empty pile display on Custom panel
+</script>
+
+</body>
+</html>
